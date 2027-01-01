@@ -16,6 +16,7 @@
       --bg:#070d1a;--card:#0e172a;--card2:#14213d;--line:rgba(148,163,184,.16);
       --txt:#f8fafc;--mut:#94a3b8;--blue:#3b82f6;--blue2:#1d4ed8;--cyan:#38bdf8;
       --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:18px;--sb:env(safe-area-inset-bottom,0px);
+      --ease:cubic-bezier(.22,1,.36,1);
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;min-height:100dvh}
@@ -24,19 +25,23 @@
     .brand{display:flex;align-items:center;gap:10px}
     .logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#06b6d4);display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;box-shadow:0 8px 22px rgba(37,99,235,.35)}
     .b-title{font-weight:800;font-size:16px}.b-sub{font-size:11px;color:var(--mut)}
-    .top-actions{display:flex;gap:8px}
+    .top-actions{display:flex;gap:8px;align-items:center}
     .icon-btn{height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;font-size:12px;cursor:pointer}
     main{flex:1;padding:14px 16px calc(94px + var(--sb));display:flex;flex-direction:column;gap:14px}
 
+    .update-banner{display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);font-size:12px;animation:fadeUp .24s var(--ease) both}
+    .update-banner.show{display:flex}
+
     .hero{background:linear-gradient(155deg,#122242 0%,#0b1426 100%);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center;box-shadow:0 16px 36px rgba(0,0,0,.35)}
     .kicker{font-size:12px;color:var(--mut)}
-    .cgpa-num{font-size:46px;font-weight:900;line-height:1.02;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-top:4px}
+    .cgpa-num{font-size:46px;font-weight:900;line-height:1.02;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-top:4px;transition:transform .22s var(--ease)}
+    .cgpa-num.bump{transform:scale(1.06)}
     .pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
     .pill.warn{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)}
     .pill.exc{background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.35)}
     .hero-r{border-right:1px solid var(--line);padding-right:14px;display:flex;flex-direction:column;gap:10px}
     .stat{display:flex;justify-content:space-between;align-items:baseline}.stat span{font-size:12px;color:var(--mut)}.stat strong{font-size:17px;font-variant-numeric:tabular-nums}
-    .bar{height:8px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:999px;transition:width .25s}
+    .bar{height:8px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:999px;transition:width .32s var(--ease)}
 
     .btn{width:100%;padding:13px 16px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 24px rgba(37,99,235,.28)}
     .btn-s{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-weight:700;font-size:13px;cursor:pointer}
@@ -44,6 +49,13 @@
     .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
     .sec-h{display:flex;justify-content:space-between;align-items:center}.sec-h h2{margin:0;font-size:15px;font-weight:800}.sec-h span{font-size:12px;color:var(--mut)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes sheetUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+
+    .term,.card,.course{animation:fadeUp .24s var(--ease) both}
+    .btn,.btn-s,.btn-d,.icon-btn,.chip{transition:transform .14s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
+    .btn:active,.btn-s:active,.btn-d:active,.icon-btn:active,.chip:active{transform:scale(.97)}
 
     .term{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:15px;display:flex;flex-direction:column;gap:12px}
     .term-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -71,13 +83,15 @@
     .mut{color:var(--mut);font-size:12px}
 
     nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(7,13,26,.95);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--sb));z-index:30}
-    .nav-b{border:0;background:transparent;color:var(--mut);font-weight:800;font-size:12px;padding:10px 4px;border-radius:12px;cursor:pointer}
+    .nav-b{border:0;background:transparent;color:var(--mut);font-weight:800;font-size:12px;padding:10px 4px;border-radius:12px;cursor:pointer;transition:color .18s var(--ease),background .18s var(--ease),transform .14s var(--ease)}
+    .nav-b:active{transform:scale(.95)}
     .nav-b.on{color:var(--cyan);background:rgba(56,189,248,.12)}
 
     .backdrop{position:fixed;inset:0;background:rgba(2,6,23,.74);display:none;align-items:flex-end;justify-content:center;z-index:60}
     .backdrop.open{display:flex}
+    .backdrop.open .sheet{animation:sheetUp .26s var(--ease) both}
     .sheet{width:100%;max-width:540px;max-height:88dvh;overflow-y:auto;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 16px calc(22px + var(--sb));display:flex;flex-direction:column;gap:12px}
-    .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
+    .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
     .toast.show{opacity:1}
   </style>
 </head>
@@ -92,11 +106,17 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="icon-btn" id="btnCheckUpdate" title="فحص التحديثات">تحديث</button>
       <button class="icon-btn" id="btnExport">تصدير</button>
     </div>
   </header>
 
   <main>
+    <div class="update-banner" id="updateBanner">
+      <span>يوجد تحديث جديد على GitHub</span>
+      <button class="btn-s" id="btnApplyUpdate">تطبيق الآن</button>
+    </div>
+
     <section class="hero">
       <div>
         <div class="kicker">المعدل التراكمي (CGPA)</div>
@@ -141,7 +161,7 @@
     {code:'T',pts:null,min:null,gpa:false,pass:true,ar:'محول'}
   ];
   const GMAP = Object.fromEntries(SCALE.map(g => [g.code, g]));
-  const KEY = 'aiu_gpa_v3_data';
+  const KEY = 'aiu_gpa_v4_data';
 
   const trunc3 = (v) => (!Number.isFinite(v) || v < 0) ? 0 : Math.trunc(v * 1000 + 1e-9) / 1000;
   const fmt3 = (v) => trunc3(v).toFixed(3);
@@ -153,13 +173,7 @@
       studentName: '',
       degreeCredits: 132,
       retakePolicy: 'replace',
-      semesters: [
-        {
-          id: 'sem_' + Date.now(),
-          name: 'الترم الأول',
-          courses: []
-        }
-      ]
+      semesters: [{ id: 'sem_' + Date.now(), name: 'الترم الأول', courses: [] }]
     };
   }
 
@@ -174,6 +188,8 @@
 
   let data = loadData();
   let tab = 'home';
+  let lastCgpaFmt = null;
+  let swReg = null;
   const $ = (id) => document.getElementById(id);
 
   function toast(msg){
@@ -223,10 +239,7 @@
         }
         return {...c, credits:cr, isRetake, oldGrade, gpa:g.gpa};
       });
-      return {
-        id:sem.id, name:sem.name||`الترم ${i+1}`, courses,
-        sCr, sGpa: sCr>0 ? trunc3(sPts/sCr) : 0, cGpa: cumCr>0 ? trunc3(cumPts/cumCr) : 0
-      };
+      return { id:sem.id, name:sem.name||`الترم ${i+1}`, courses, sCr, sGpa: sCr>0 ? trunc3(sPts/sCr) : 0, cGpa: cumCr>0 ? trunc3(cumPts/cumCr) : 0 };
     });
     const cgpa = cumCr>0 ? trunc3(cumPts/cumCr) : 0;
     const deg = Math.max(1, Number(data.degreeCredits)||132);
@@ -338,10 +351,7 @@
 
   function renderSim(res){
     const courses = res.sems.flatMap(s => s.courses.map(c => ({...c, sName:s.name})));
-    if (!courses.length){
-      $('view').innerHTML = `<div class="card"><div class="mut">أضف مواد في الرئيسية أولاً لتجربة محاكي التحسين.</div></div>`;
-      return;
-    }
+    if (!courses.length){ $('view').innerHTML = `<div class="card"><div class="mut">أضف مواد في الرئيسية أولاً لتجربة محاكي التحسين.</div></div>`; return; }
     const gOpts = SCALE.filter(g=>g.gpa).map(g => `<option value="${g.code}">${g.code} (${g.pts.toFixed(1)})</option>`).join('');
     $('view').innerHTML = `<div class="card">
       <h2 style="margin:0;font-size:16px">محاكي تحسين مادة</h2>
@@ -395,7 +405,15 @@
 
   function render(){
     const res = compute();
-    $('heroCgpa').textContent = res.cgpaFmt;
+    const cgpaEl = $('heroCgpa');
+    cgpaEl.textContent = res.cgpaFmt;
+    if (lastCgpaFmt !== null && lastCgpaFmt !== res.cgpaFmt){
+      cgpaEl.classList.remove('bump');
+      void cgpaEl.offsetWidth;
+      cgpaEl.classList.add('bump');
+    }
+    lastCgpaFmt = res.cgpaFmt;
+
     $('heroCr').textContent = res.cumCr;
     $('heroPass').textContent = res.passCr;
     $('heroPct').textContent = res.pct + '%';
@@ -408,13 +426,27 @@
     else renderProfile();
   }
 
+  function applyUpdate(){
+    if (swReg && swReg.waiting){
+      swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+    window.location.reload();
+  }
+
   document.querySelectorAll('.nav-b').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
   $('backdrop').onclick = (e) => { if (e.target === $('backdrop')) closeSheet(); };
   $('btnExport').onclick = exportJson;
+  $('btnApplyUpdate').onclick = applyUpdate;
+  $('btnCheckUpdate').onclick = () => {
+    if (!swReg) { toast('لا يوجد Service Worker نشط'); return; }
+    swReg.update().then(() => toast('تم فحص التحديثات')).catch(() => toast('تعذر الفحص'));
+  };
 
-  // تحديث تلقائي عند رفع أي تعديل جديد على GitHub Pages
   if ('serviceWorker' in navigator) {
     let refreshing = false;
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'SKIP_WAITING' && swReg && swReg.waiting) swReg.waiting.postMessage('SKIP_WAITING');
+    });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (refreshing) return;
       refreshing = true;
@@ -422,6 +454,17 @@
     });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        swReg = reg;
+        if (reg.waiting) $('updateBanner').classList.add('show');
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              $('updateBanner').classList.add('show');
+            }
+          });
+        });
         reg.update();
       }).catch(() => {});
     });
