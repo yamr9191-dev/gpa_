@@ -1,13 +1,12 @@
 {
   "name": "AIU GPA Tracker",
   "short_name": "GPA Tracker",
-  "description": "Mobile PWA GPA & CGPA Tracker for Alamein International University (AIU)",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b111d",
-  "theme_color": "#0b111d",
+  "background_color": "#070d1a",
+  "theme_color": "#070d1a",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
