@@ -380,7 +380,7 @@
       <h2 style="margin:0;font-size:16px">الملف والنسخ الاحتياطي</h2>
       <div class="field"><label>اسم الطالب</label><input class="inp" id="pName" value="${esc(data.studentName)}"></div>
       <div class="row2">
-        <div class="field"><label>ساعات التخرج</label><input class="inp" type="number" id="pDeg" value="${data.degreeCredits||132}"></div>
+        <div class="field"><label>ساعات التخرج</label><input class="inp" type="number" id="pDeg" value="${data.degreeCredits||134}"></div>
         <div class="field"><label>سياسة التحسين</label><select class="sel" id="pPol"><option value="replace" ${data.retakePolicy==='replace'?'selected':''}>استبدال</option><option value="average" ${data.retakePolicy==='average'?'selected':''}>متوسط</option><option value="best" ${data.retakePolicy==='best'?'selected':''}>الأعلى</option></select></div>
       </div>
       <button class="btn" id="pSave">حفظ الإعدادات</button>
