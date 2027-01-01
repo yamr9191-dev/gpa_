@@ -2,53 +2,433 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b111d">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070d1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>AIU GPA Tracker</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPA Tracker">
+  <title>GPA Tracker — AIU</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <style>
+    :root{
+      --bg:#070d1a;--card:#0e172a;--card2:#14213d;--line:rgba(148,163,184,.16);
+      --txt:#f8fafc;--mut:#94a3b8;--blue:#3b82f6;--blue2:#1d4ed8;--cyan:#38bdf8;
+      --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:18px;--sb:env(safe-area-inset-bottom,0px);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;min-height:100dvh}
+    .wrap{max-width:540px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% -10%,rgba(59,130,246,.22),transparent 48%),var(--bg)}
+    header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(7,13,26,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#06b6d4);display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;box-shadow:0 8px 22px rgba(37,99,235,.35)}
+    .b-title{font-weight:800;font-size:16px}.b-sub{font-size:11px;color:var(--mut)}
+    .top-actions{display:flex;gap:8px}
+    .icon-btn{height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;font-size:12px;cursor:pointer}
+    main{flex:1;padding:14px 16px calc(94px + var(--sb));display:flex;flex-direction:column;gap:14px}
+
+    .hero{background:linear-gradient(155deg,#122242 0%,#0b1426 100%);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+    .kicker{font-size:12px;color:var(--mut)}
+    .cgpa-num{font-size:46px;font-weight:900;line-height:1.02;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-top:4px}
+    .pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+    .pill.warn{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)}
+    .pill.exc{background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.35)}
+    .hero-r{border-right:1px solid var(--line);padding-right:14px;display:flex;flex-direction:column;gap:10px}
+    .stat{display:flex;justify-content:space-between;align-items:baseline}.stat span{font-size:12px;color:var(--mut)}.stat strong{font-size:17px;font-variant-numeric:tabular-nums}
+    .bar{height:8px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:999px;transition:width .25s}
+
+    .btn{width:100%;padding:13px 16px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 24px rgba(37,99,235,.28)}
+    .btn-s{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-weight:700;font-size:13px;cursor:pointer}
+    .btn-d{padding:9px 12px;border-radius:12px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.14);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+    .sec-h{display:flex;justify-content:space-between;align-items:center}.sec-h h2{margin:0;font-size:15px;font-weight:800}.sec-h span{font-size:12px;color:var(--mut)}
+
+    .term{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:15px;display:flex;flex-direction:column;gap:12px}
+    .term-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .term-title{margin:0;font-size:16px;font-weight:800}.term-sub{font-size:12px;color:var(--mut);margin-top:3px}
+    .badge-cur{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:999px;font-size:10px;background:rgba(59,130,246,.2);color:#93c5fd}
+    .cgpa-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-align:center;min-width:94px}
+    .cgpa-box small{display:block;font-size:10px;color:var(--mut)}.cgpa-box strong{font-size:17px;color:var(--cyan);font-variant-numeric:tabular-nums}
+
+    .chips{display:flex;flex-wrap:wrap;gap:7px}
+    .chip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-width:58px;text-align:center}
+    .chip strong{display:block;font-size:13px}.chip span{font-size:11px;color:var(--mut)}
+    .chip.ret{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.13)}
+
+    .courses{display:flex;flex-direction:column;gap:8px}
+    .course{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(7,13,26,.55);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+    .c-name{font-size:14px;font-weight:700}.c-meta{font-size:11px;color:var(--mut);margin-top:2px}
+    .ret-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:10px;background:rgba(245,158,11,.2);color:#fcd34d}
+    .c-act{display:flex;align-items:center;gap:6px}
+    .g-pill{padding:5px 9px;border-radius:9px;font-size:12px;font-weight:800;background:rgba(59,130,246,.2);color:#93c5fd}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:15px;display:flex;flex-direction:column;gap:11px}
+    .field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--mut)}
+    .inp,.sel,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+    .chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+    .mut{color:var(--mut);font-size:12px}
+
+    nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:540px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(7,13,26,.95);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--sb));z-index:30}
+    .nav-b{border:0;background:transparent;color:var(--mut);font-weight:800;font-size:12px;padding:10px 4px;border-radius:12px;cursor:pointer}
+    .nav-b.on{color:var(--cyan);background:rgba(56,189,248,.12)}
+
+    .backdrop{position:fixed;inset:0;background:rgba(2,6,23,.74);display:none;align-items:flex-end;justify-content:center;z-index:60}
+    .backdrop.open{display:flex}
+    .sheet{width:100%;max-width:540px;max-height:88dvh;overflow-y:auto;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 16px calc(22px + var(--sb));display:flex;flex-direction:column;gap:12px}
+    .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
+    .toast.show{opacity:1}
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge">GPA</div>
-        <div>
-          <div class="brand-title">GPA Tracker</div>
-          <div class="brand-sub">جامعة العلمين الدولية • PWA</div>
-        </div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">GPA</div>
+      <div>
+        <div class="b-title">GPA Tracker</div>
+        <div class="b-sub">جامعة العلمين الدولية • AIU</div>
       </div>
-      <button class="icon-btn" id="btnQuickExport" title="تصدير نسخة احتياطية">⬇</button>
-    </header>
-    <main class="content">
-      <section class="hero-card">
-        <div>
-          <div class="hero-label">المعدل التراكمي (CGPA)</div>
-          <div class="hero-gpa" id="heroCgpa">0.000</div>
-          <div class="status-pill" id="heroStatus">بداية الدراسة</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnExport">تصدير</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="kicker">المعدل التراكمي (CGPA)</div>
+        <div class="cgpa-num" id="heroCgpa">0.000</div>
+        <div class="pill" id="heroStatus">بداية الدراسة</div>
+      </div>
+      <div class="hero-r">
+        <div class="stat"><span>ساعات محتسبة</span><strong id="heroCr">0</strong></div>
+        <div class="stat"><span>ساعات مجتازة</span><strong id="heroPass">0</strong></div>
+        <div class="stat"><span>الإنجاز</span><strong id="heroPct">0%</strong></div>
+        <div class="bar"><div class="fill" id="heroBar" style="width:0%"></div></div>
+      </div>
+    </section>
+
+    <div id="view"></div>
+  </main>
+
+  <nav>
+    <button class="nav-b on" data-tab="home">الرئيسية</button>
+    <button class="nav-b" data-tab="sim">التحسين</button>
+    <button class="nav-b" data-tab="scale">اللائحة</button>
+    <button class="nav-b" data-tab="profile">الملف</button>
+  </nav>
+</div>
+
+<div class="backdrop" id="backdrop"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const SCALE = [
+    {code:'A+',pts:4.0,min:97,gpa:true,pass:true},{code:'A',pts:4.0,min:93,gpa:true,pass:true},
+    {code:'A-',pts:3.7,min:89,gpa:true,pass:true},{code:'B+',pts:3.3,min:84,gpa:true,pass:true},
+    {code:'B',pts:3.0,min:80,gpa:true,pass:true},{code:'B-',pts:2.7,min:76,gpa:true,pass:true},
+    {code:'C+',pts:2.3,min:73,gpa:true,pass:true},{code:'C',pts:2.0,min:70,gpa:true,pass:true},
+    {code:'C-',pts:1.7,min:67,gpa:true,pass:true},{code:'D+',pts:1.3,min:64,gpa:true,pass:true},
+    {code:'D',pts:1.0,min:60,gpa:true,pass:true},{code:'F',pts:0.0,min:0,gpa:true,pass:false},
+    {code:'S',pts:null,min:null,gpa:false,pass:true,ar:'مستوفي'},
+    {code:'U',pts:null,min:null,gpa:false,pass:false,ar:'غير مستوفي'},
+    {code:'I',pts:null,min:null,gpa:false,pass:false,ar:'غير مكتمل'},
+    {code:'IP',pts:null,min:null,gpa:false,pass:false,ar:'مستمر'},
+    {code:'T',pts:null,min:null,gpa:false,pass:true,ar:'محول'}
+  ];
+  const GMAP = Object.fromEntries(SCALE.map(g => [g.code, g]));
+  const KEY = 'aiu_gpa_v3_data';
+
+  const trunc3 = (v) => (!Number.isFinite(v) || v < 0) ? 0 : Math.trunc(v * 1000 + 1e-9) / 1000;
+  const fmt3 = (v) => trunc3(v).toFixed(3);
+  const esc = (s) => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const norm = (s) => String(s||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+
+  function defaultData(){
+    return {
+      studentName: '',
+      degreeCredits: 132,
+      retakePolicy: 'replace',
+      semesters: [
+        {
+          id: 'sem_' + Date.now(),
+          name: 'الترم الأول',
+          courses: []
+        }
+      ]
+    };
+  }
+
+  function loadData(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) { const d = defaultData(); localStorage.setItem(KEY, JSON.stringify(d)); return d; }
+      const p = JSON.parse(raw);
+      return Array.isArray(p.semesters) ? p : defaultData();
+    } catch { return defaultData(); }
+  }
+
+  let data = loadData();
+  let tab = 'home';
+  const $ = (id) => document.getElementById(id);
+
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function save(msg){ localStorage.setItem(KEY, JSON.stringify(data)); render(); if (msg) toast(msg); }
+
+  function effRetake(oldC, newC, policy){
+    const o = GMAP[oldC] || GMAP.F, n = GMAP[newC] || GMAP.F;
+    if (!o.gpa) return {pts:n.pts??0, gpa:n.gpa, pass:n.pass};
+    if (!n.gpa) return {pts:o.pts??0, gpa:true, pass:o.pass};
+    if (policy === 'best') return {pts:Math.max(o.pts,n.pts), gpa:true, pass:o.pass||n.pass};
+    if (policy === 'average') return {pts:(o.pts+n.pts)/2, gpa:true, pass:n.pass};
+    return {pts:n.pts, gpa:true, pass:n.pass};
+  }
+
+  function compute(sems = data.semesters){
+    const seen = new Map();
+    let cumPts = 0, cumCr = 0, passCr = 0, retakes = 0;
+    const out = (sems||[]).map((sem, i) => {
+      let sPts = 0, sCr = 0;
+      const courses = (sem.courses||[]).map((c) => {
+        const cr = Math.max(0, Number(c.credits)||0);
+        const g = GMAP[c.grade] || GMAP.F;
+        const key = (c.code||'').trim() ? 'CODE:'+c.code.trim().toUpperCase() : 'NAME:'+norm(c.name);
+        const isRetake = Boolean(c.isRetake) || (Boolean(c.oldGrade) && seen.has(key));
+        let oldGrade = c.oldGrade || '';
+        if (g.gpa){ sPts += g.pts*cr; sCr += cr; }
+        if (isRetake){
+          retakes++;
+          const prev = seen.get(key);
+          oldGrade = oldGrade || (prev ? prev.grade : c.grade);
+          if (prev){
+            const pg = GMAP[prev.grade] || GMAP.F;
+            if (pg.gpa){ cumPts -= pg.pts*prev.credits; cumCr -= prev.credits; }
+            if (pg.pass) passCr -= prev.credits;
+          }
+          const eff = effRetake(oldGrade, c.grade, data.retakePolicy);
+          if (eff.gpa){ cumPts += eff.pts*cr; cumCr += cr; }
+          if (eff.pass) passCr += cr;
+          seen.set(key, {credits:cr, grade:c.grade});
+        } else {
+          if (g.gpa){ cumPts += g.pts*cr; cumCr += cr; }
+          if (g.pass) passCr += cr;
+          if (key !== 'NAME:') seen.set(key, {credits:cr, grade:c.grade});
+        }
+        return {...c, credits:cr, isRetake, oldGrade, gpa:g.gpa};
+      });
+      return {
+        id:sem.id, name:sem.name||`الترم ${i+1}`, courses,
+        sCr, sGpa: sCr>0 ? trunc3(sPts/sCr) : 0, cGpa: cumCr>0 ? trunc3(cumPts/cumCr) : 0
+      };
+    });
+    const cgpa = cumCr>0 ? trunc3(cumPts/cumCr) : 0;
+    const deg = Math.max(1, Number(data.degreeCredits)||132);
+    const pct = Math.min(100, Math.max(0, Math.round((Math.max(0,passCr)/deg)*100)));
+    let st = {txt:'بداية الدراسة', cls:''};
+    if (cumCr > 0){
+      if (cgpa >= 3.6) st = {txt:'مرتبة الشرف / ممتاز', cls:'exc'};
+      else if (cgpa >= 2.0) st = {txt:'منتظم (Good Standing)', cls:''};
+      else st = {txt:'تحت الإنذار الأكاديمي', cls:'warn'};
+    }
+    return {sems:out, cgpa, cgpaFmt:fmt3(cgpa), cumCr:Math.max(0,cumCr), passCr:Math.max(0,passCr), pct, retakes, st};
+  }
+
+  function openSheet(html, onOk){
+    $('sheet').innerHTML = html; $('backdrop').classList.add('open');
+    if ($('mNo')) $('mNo').onclick = closeSheet;
+    if ($('mOk')) $('mOk').onclick = () => { const fn = onOk; closeSheet(); if (fn) fn(); };
+  }
+  function closeSheet(){ $('backdrop').classList.remove('open'); }
+
+  function openCourseModal(semId, courseId){
+    const sem = data.semesters.find(s => s.id === semId); if (!sem) return;
+    const ex = courseId ? sem.courses.find(c => c.id === courseId) : null;
+    const opts = (arr, sel) => arr.map(g => `<option value="${g.code}" ${sel===g.code?'selected':''}>${g.code}</option>`).join('');
+    openSheet(`
+      <h3 style="margin:0">${ex ? 'تعديل مادة' : 'إضافة مادة'}</h3>
+      <div class="row2">
+        <div class="field"><label>كود المادة (اختياري)</label><input class="inp" id="cCode" value="${esc(ex?ex.code:'')}"></div>
+        <div class="field"><label>عدد الساعات</label><input class="inp" type="number" min="0" max="12" id="cCr" value="${ex?ex.credits:''}"></div>
+      </div>
+      <div class="field"><label>اسم المادة</label><input class="inp" id="cName" value="${esc(ex?ex.name:'')}"></div>
+      <div class="field"><label>التقدير الحالي / الجديد</label><select class="sel" id="cGr">${opts(SCALE, ex?ex.grade:'A')}</select></div>
+      <label class="chk"><input type="checkbox" id="cRet" ${ex&&ex.isRetake?'checked':''}><span>مادة تحسين / إعادة (إضافة التقدير القديم)</span></label>
+      <div class="field" id="cOldW" style="${ex&&ex.isRetake?'':'display:none'}"><label>التقدير القديم</label><select class="sel" id="cOld">${opts(SCALE.filter(g=>g.gpa), ex?ex.oldGrade:'D')}</select></div>
+      <div class="row2"><button class="btn" id="mOk">حفظ</button><button class="btn-s" id="mNo">إلغاء</button></div>
+    `, () => {
+      const isRetake = $('cRet').checked;
+      const item = {
+        id: ex ? ex.id : 'c_'+Date.now(),
+        code: $('cCode').value.trim().toUpperCase(),
+        name: $('cName').value.trim() || 'مادة',
+        credits: Math.max(0, Number($('cCr').value)||0),
+        grade: $('cGr').value,
+        isRetake,
+        oldGrade: isRetake ? $('cOld').value : ''
+      };
+      if (ex) sem.courses[sem.courses.findIndex(x=>x.id===courseId)] = item;
+      else sem.courses.push(item);
+      save('تم حفظ المادة');
+    });
+    $('cRet').onchange = (e) => { $('cOldW').style.display = e.target.checked ? 'flex' : 'none'; };
+  }
+
+  function renderHome(res){
+    let html = `<button class="btn" id="addSem">+ إضافة ترم جديد</button>
+      <div class="sec-h"><h2>سجل الفصول الدراسية</h2><span>${res.sems.length} ترم • ${res.retakes} تحسين</span></div>`;
+    res.sems.forEach((s, i) => {
+      const chips = s.courses.map(c => `<div class="chip ${c.isRetake?'ret':''}"><strong>${esc(c.grade)}</strong><span>${c.credits}h</span></div>`).join('');
+      const rows = s.courses.map(c => `
+        <div class="course">
+          <div>
+            <div class="c-name">${esc(c.name)} ${c.isRetake?`<span class="ret-tag">${esc(c.oldGrade||'-')} ← ${esc(c.grade)}</span>`:''}</div>
+            <div class="c-meta">${esc(c.code)}${c.code?' • ':''}${c.credits} ساعات • ${c.gpa?'ضمن المعدل':'خارج المعدل'}</div>
+          </div>
+          <div class="c-act">
+            <span class="g-pill">${esc(c.grade)}</span>
+            <button class="btn-s" data-e="${s.id}::${c.id}">تعديل</button>
+            <button class="btn-d" data-d="${s.id}::${c.id}">×</button>
+          </div>
+        </div>`).join('');
+      html += `<div class="term">
+        <div class="term-top">
+          <div>
+            <h3 class="term-title">${esc(s.name)} ${i===res.sems.length-1?'<span class="badge-cur">الحالي</span>':''}</h3>
+            <div class="term-sub">${s.sCr} ساعة • GPA الترم: <strong>${fmt3(s.sGpa)}</strong></div>
+          </div>
+          <div class="cgpa-box"><small>التراكمي</small><strong>${fmt3(s.cGpa)}</strong></div>
         </div>
-        <div class="hero-side">
-          <div class="mini-stat"><span>ساعات محتسبة</span><strong id="heroTotalCredits">0</strong></div>
-          <div class="mini-stat"><span>ساعات مجتازة</span><strong id="heroPassedCredits">0</strong></div>
-          <div class="mini-stat"><span>الإنجاز</span><strong id="heroProgressText">0%</strong></div>
-          <div class="progress-bar"><div class="progress-fill" id="heroProgressBar" style="width:0%"></div></div>
+        ${chips?`<div class="chips">${chips}</div>`:''}
+        <div class="courses">${rows||'<div class="mut">لا توجد مواد بعد. اضغط إضافة مادة.</div>'}</div>
+        <div class="row2">
+          <button class="btn-s" data-add="${s.id}">+ إضافة مادة</button>
+          <button class="btn-s" data-sem="${s.id}">تسمية / حذف الترم</button>
         </div>
-      </section>
-      <div id="viewContainer"></div>
-    </main>
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="home"><span>الرئيسية</span></button>
-      <button class="nav-btn" data-tab="simulator"><span>التحسين</span></button>
-      <button class="nav-btn" data-tab="scale"><span>اللائحة</span></button>
-      <button class="nav-btn" data-tab="profile"><span>الملف</span></button>
-    </nav>
-  </div>
-  <div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" id="modalSheet"></div></div>
-  <div class="toast" id="toast"></div>
-  <script src="./js/config.js"></script>
-  <script src="./js/calculator.js"></script>
-  <script src="./js/storage.js"></script>
-  <script src="./js/app.js"></script>
+      </div>`;
+    });
+    $('view').innerHTML = html;
+
+    $('addSem').onclick = () => openSheet(`
+      <h3 style="margin:0">إضافة ترم جديد</h3>
+      <div class="field"><label>اسم الترم</label><input class="inp" id="sName" value=""></div>
+      <div class="row2"><button class="btn" id="mOk">إضافة</button><button class="btn-s" id="mNo">إلغاء</button></div>
+    `, () => { data.semesters.push({id:'sem_'+Date.now(), name:$('sName').value.trim()||`الترم ${data.semesters.length+1}`, courses:[]}); save('تم إضافة الترم'); });
+
+    document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openCourseModal(b.dataset.add, null));
+    document.querySelectorAll('[data-e]').forEach(b => { const [s,c]=b.dataset.e.split('::'); b.onclick = () => openCourseModal(s,c); });
+    document.querySelectorAll('[data-d]').forEach(b => { const [s,c]=b.dataset.d.split('::'); b.onclick = () => { const sem=data.semesters.find(x=>x.id===s); sem.courses=sem.courses.filter(x=>x.id!==c); save('تم حذف المادة'); }; });
+    document.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => {
+      const sem = data.semesters.find(x=>x.id===b.dataset.sem); if (!sem) return;
+      openSheet(`
+        <h3 style="margin:0">إدارة الترم</h3>
+        <div class="field"><label>اسم الترم</label><input class="inp" id="rName" value="${esc(sem.name)}"></div>
+        <div class="row2"><button class="btn" id="mOk">حفظ الاسم</button><button class="btn-d" id="delSem">حذف الترم</button></div>
+        <button class="btn-s" id="mNo">إغلاق</button>
+      `, () => { sem.name = $('rName').value.trim() || sem.name; save('تم التحديث'); });
+      $('delSem').onclick = () => { data.semesters = data.semesters.filter(x=>x.id!==sem.id); closeSheet(); save('تم حذف الترم'); };
+    });
+  }
+
+  function renderSim(res){
+    const courses = res.sems.flatMap(s => s.courses.map(c => ({...c, sName:s.name})));
+    if (!courses.length){
+      $('view').innerHTML = `<div class="card"><div class="mut">أضف مواد في الرئيسية أولاً لتجربة محاكي التحسين.</div></div>`;
+      return;
+    }
+    const gOpts = SCALE.filter(g=>g.gpa).map(g => `<option value="${g.code}">${g.code} (${g.pts.toFixed(1)})</option>`).join('');
+    $('view').innerHTML = `<div class="card">
+      <h2 style="margin:0;font-size:16px">محاكي تحسين مادة</h2>
+      <div class="field"><label>المادة</label><select class="sel" id="simC">${courses.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.sName)} (${c.grade})</option>`).join('')}</select></div>
+      <div class="field"><label>التقدير الجديد</label><select class="sel" id="simG">${gOpts}</select></div>
+      <button class="btn" id="simRun">احسب التأثير</button>
+      <div class="card" style="background:var(--card2);padding:12px" id="simRes"><div class="mut">التراكمي الحالي: <strong>${res.cgpaFmt}</strong></div></div>
+    </div>`;
+    $('simRun').onclick = () => {
+      const copy = JSON.parse(JSON.stringify(data.semesters));
+      for (const s of copy) for (const c of s.courses) if (c.id === $('simC').value){ if (!c.isRetake){ c.oldGrade=c.grade; c.isRetake=true; } c.grade=$('simG').value; }
+      const sim = compute(copy);
+      const diff = trunc3(sim.cgpa - res.cgpa);
+      $('simRes').innerHTML = `<div>الحالي: <strong>${res.cgpaFmt}</strong></div><div>بعد التحسين: <strong style="color:var(--cyan)">${sim.cgpaFmt}</strong></div><div>الفرق: <strong>${diff>=0?'+':''}${diff.toFixed(3)}</strong></div>`;
+    };
+  }
+
+  function renderScale(){
+    $('view').innerHTML = `<div class="card"><h2 style="margin:0;font-size:16px">لائحة التقديرات — AIU</h2><div class="courses">${
+      SCALE.map(g => `<div class="course"><div><div class="c-name">${g.code} ${g.ar?'— '+g.ar:''}</div><div class="c-meta">${g.min!==null?'من '+g.min+'%':'خارج المعدل'}</div></div><span class="g-pill">${g.pts!==null?g.pts.toFixed(1):'—'}</span></div>`).join('')
+    }</div></div>`;
+  }
+
+  function renderProfile(){
+    $('view').innerHTML = `<div class="card">
+      <h2 style="margin:0;font-size:16px">الملف والنسخ الاحتياطي</h2>
+      <div class="field"><label>اسم الطالب</label><input class="inp" id="pName" value="${esc(data.studentName)}"></div>
+      <div class="row2">
+        <div class="field"><label>ساعات التخرج</label><input class="inp" type="number" id="pDeg" value="${data.degreeCredits||132}"></div>
+        <div class="field"><label>سياسة التحسين</label><select class="sel" id="pPol"><option value="replace" ${data.retakePolicy==='replace'?'selected':''}>استبدال</option><option value="average" ${data.retakePolicy==='average'?'selected':''}>متوسط</option><option value="best" ${data.retakePolicy==='best'?'selected':''}>الأعلى</option></select></div>
+      </div>
+      <button class="btn" id="pSave">حفظ الإعدادات</button>
+      <div class="row2"><button class="btn-s" id="pExp">تصدير JSON</button><button class="btn-d" id="pRst">إعادة ضبط</button></div>
+      <textarea id="pImp" rows="3"></textarea>
+      <button class="btn-s" id="pImpBtn">استيراد JSON</button>
+    </div>`;
+    $('pSave').onclick = () => { data.studentName=$('pName').value.trim(); data.degreeCredits=Math.max(1,Number($('pDeg').value)||132); data.retakePolicy=$('pPol').value; save('تم الحفظ'); };
+    $('pExp').onclick = exportJson;
+    $('pImpBtn').onclick = () => {
+      try { const p = JSON.parse($('pImp').value); if (!Array.isArray(p.semesters)) throw 0; data = p; save('تم الاستيراد'); }
+      catch { toast('ملف JSON غير صالح'); }
+    };
+    $('pRst').onclick = () => { if (confirm('مسح جميع البيانات؟')) { data = defaultData(); save('تمت إعادة الضبط'); } };
+  }
+
+  function exportJson(){
+    const b = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const u = URL.createObjectURL(b); const a = document.createElement('a');
+    a.href = u; a.download = 'aiu-gpa-backup.json'; a.click(); URL.revokeObjectURL(u); toast('تم التصدير');
+  }
+
+  function render(){
+    const res = compute();
+    $('heroCgpa').textContent = res.cgpaFmt;
+    $('heroCr').textContent = res.cumCr;
+    $('heroPass').textContent = res.passCr;
+    $('heroPct').textContent = res.pct + '%';
+    $('heroBar').style.width = res.pct + '%';
+    const st = $('heroStatus'); st.textContent = res.st.txt; st.className = 'pill ' + res.st.cls;
+    document.querySelectorAll('.nav-b').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    if (tab==='home') renderHome(res);
+    else if (tab==='sim') renderSim(res);
+    else if (tab==='scale') renderScale();
+    else renderProfile();
+  }
+
+  document.querySelectorAll('.nav-b').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+  $('backdrop').onclick = (e) => { if (e.target === $('backdrop')) closeSheet(); };
+  $('btnExport').onclick = exportJson;
+
+  // تحديث تلقائي عند رفع أي تعديل جديد على GitHub Pages
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update();
+      }).catch(() => {});
+    });
+  }
+
+  render();
+})();
+</script>
 </body>
 </html>
